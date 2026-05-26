@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DREAMER CREATOR // CYBER PORTAL</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff0055;--magenta:#ff00ea;--blue:#00e5ff;
+  --purple:#9d00ff;--green:#00ff88;--yellow:#ffea00;--bg:#02000a;
+  --skin-color:#ffffff;--hair-color:#000000;--shirt-color:#000000;
+  --pants-color:#000000;--shoes-color:#222222;--acc-display:none;
+}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;}
+html,body{height:100%;background:var(--bg);overflow-x:hidden;font-family:'VT323',monospace;color:#fff;cursor:crosshair;-webkit-tap-highlight-color:transparent;}
+
+/* ── CANVASES ── */
+#c-stars{position:fixed;inset:0;z-index:0;}
+#c-grid{position:fixed;bottom:0;left:0;width:100%;height:42vh;z-index:1;pointer-events:none;}
+#c-city{position:fixed;left:0;width:100%;z-index:2;pointer-events:none;}
+.fog{position:fixed;bottom:0;left:0;right:0;height:30vh;background:linear-gradient(to top,rgba(2,0,10,.97) 0%,transparent 100%);z-index:3;pointer-events:none;}
+
+/* ── HEADER NAV ── */
+.top-nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 18px;
+  background:rgba(2,0,10,.88);
+  border-bottom:1px solid rgba(255,0,85,.2);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.top-nav::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--pink) 20%,var(--magenta) 50%,var(--blue) 80%,transparent);
+  opacity:.6;
+}
+.nav-btn{
+  background:transparent;border:1px solid var(--blue);color:var(--blue);
+  font-family:'VT323',monospace;font-size:clamp(13px,1.9vh,18px);
+  padding:5px 16px;cursor:pointer;letter-spacing:2px;
+  clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px);
+  transition:all .2s;
+}
+.nav-btn:hover{background:var(--blue);color:#000;box-shadow:0 0 14px var(--blue);}
+.nav-title{font-family:'Press Start 2P',cursive;font-size:clamp(7px,1vh,10px);letter-spacing:2px;color:var(--pink);text-shadow:0 0 10px var(--pink);}
+
+/* ── SCENE ── */
+.scene{position:relative;z-index:10;width:100%;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 16px 24px;}
+
+/* ── TITLE ── */
+@keyframes title-glitch{
+  0%,80%,100%{transform:translate(0);text-shadow:3px 3px var(--pink),-2px -2px var(--blue),0 0 24px rgba(255,0,85,.5);}
+  82%{transform:translate(-5px,1px);text-shadow:5px 3px var(--magenta),-3px -2px var(--blue);}
+  84%{transform:translate(5px,-2px);text-shadow:-4px 3px var(--pink),4px -2px var(--purple);}
+  88%{transform:translate(0);}
+}
+@keyframes sub-glow{0%,100%{text-shadow:0 0 8px var(--blue);}50%{text-shadow:0 0 18px var(--blue),0 0 35px rgba(0,229,255,.4);}}
+.page-title{font-family:'VT323',monospace;font-size:clamp(28px,5vw,54px);color:#fff;text-transform:uppercase;letter-spacing:6px;text-align:center;margin-bottom:6px;animation:title-glitch 7s infinite;}
+.page-sub{font-size:clamp(10px,1.4vh,15px);color:var(--blue);text-align:center;letter-spacing:3px;margin-bottom:18px;animation:sub-glow 3s ease-in-out infinite;}
+
+/* ── CREATOR BOX ── */
+.creator-box{
+  position:relative;display:flex;gap:24px;
+  background:rgba(6,0,16,.97);border:1px solid rgba(255,0,85,.3);
+  border-radius:11px 11px 5px 5px;padding:26px 24px 22px;
+  box-shadow:inset 0 0 50px rgba(255,0,85,.06),0 0 45px rgba(255,0,85,.14),0 0 90px rgba(255,0,234,.07);
+  max-width:840px;width:100%;
+}
+.creator-box::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pink),var(--magenta),var(--purple),var(--blue));border-radius:11px 11px 0 0;box-shadow:0 0 14px var(--magenta);}
+.creator-box::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.12) 50%);background-size:100% 4px;border-radius:11px 11px 5px 5px;pointer-events:none;z-index:0;}
+.creator-box>*{position:relative;z-index:1;}
+.creator-box.saved{border-color:rgba(0,255,136,.5)!important;box-shadow:0 0 50px rgba(0,255,136,.2),inset 0 0 40px rgba(0,255,136,.06)!important;transition:box-shadow .4s,border-color .4s;}
+
+/* ── AVATAR PANEL ── */
+.avatar-panel{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0;}
+.avatar-label{font-size:clamp(8px,1.1vh,12px);color:rgba(255,255,255,.4);letter-spacing:3px;text-align:center;}
+.avatar-display{
+  width:200px;height:264px;position:relative;
+  background:rgba(2,0,10,.9);border:1px solid rgba(0,229,255,.35);
+  border-radius:4px;display:flex;justify-content:center;align-items:center;overflow:hidden;
+  box-shadow:inset 0 0 30px rgba(0,229,255,.12),0 0 18px rgba(0,229,255,.1);
+}
+.avatar-display::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.04) 1px,transparent 1px);background-size:12px 12px;pointer-events:none;}
+.avatar-display::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.22) 50%);background-size:100% 3px;pointer-events:none;z-index:5;border-radius:4px;}
+@keyframes disp-flicker{0%,94%,100%{opacity:0;}95%{opacity:.04;}97%{opacity:.02;}99%{opacity:.06;}}
+.display-flicker{position:absolute;inset:0;background:#fff;z-index:6;pointer-events:none;border-radius:4px;animation:disp-flicker 10s infinite;}
+.pixel-char{width:80%;height:80%;shape-rendering:crispEdges;image-rendering:pixelated;filter:drop-shadow(3px 0 0 rgba(255,255,255,.6)) drop-shadow(-3px 0 0 rgba(255,255,255,.6)) drop-shadow(0 3px 0 rgba(255,255,255,.6)) drop-shadow(0 -3px 0 rgba(255,255,255,.6));position:relative;z-index:4;transition:opacity .15s;}
+.pixel-char.glitch{animation:char-glitch .25s forwards;}
+@keyframes char-glitch{
+  0%{opacity:1;transform:translate(0) scale(1);}
+  15%{opacity:.6;transform:translate(-4px,2px) scaleX(1.04);filter:drop-shadow(8px 0 0 rgba(255,0,85,.7)) drop-shadow(-4px 0 0 rgba(0,229,255,.7));}
+  35%{opacity:.8;transform:translate(4px,-2px) scaleX(.97);filter:drop-shadow(-6px 0 0 rgba(255,0,234,.7));}
+  55%{opacity:1;transform:translate(-2px,0);}
+  75%{opacity:1;transform:translate(2px,0);}
+  100%{opacity:1;transform:translate(0) scale(1);filter:drop-shadow(3px 0 0 rgba(255,255,255,.6)) drop-shadow(-3px 0 0 rgba(255,255,255,.6)) drop-shadow(0 3px 0 rgba(255,255,255,.6)) drop-shadow(0 -3px 0 rgba(255,255,255,.6));}
+}
+@keyframes scan-sweep{0%{top:-4px;opacity:.7;}100%{top:100%;opacity:0;}}
+.scan-line{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.5),transparent);z-index:7;pointer-events:none;animation:scan-sweep 3s linear infinite;}
+.corner{position:absolute;width:14px;height:14px;z-index:8;}
+.corner.tl{top:4px;left:4px;border-top:2px solid var(--blue);border-left:2px solid var(--blue);}
+.corner.tr{top:4px;right:4px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);}
+.corner.bl{bottom:4px;left:4px;border-bottom:2px solid var(--blue);border-left:2px solid var(--blue);}
+.corner.br{bottom:4px;right:4px;border-bottom:2px solid var(--blue);border-right:2px solid var(--blue);}
+
+/* ── NAME TAG ── */
+.name-tag{font-family:'Press Start 2P',cursive;font-size:clamp(6px,.9vh,9px);color:var(--pink);letter-spacing:2px;text-shadow:0 0 8px var(--pink);text-align:center;line-height:1.6;}
+
+/* ── NAME INPUT ── */
+.name-input-wrap{width:200px;}
+.name-input-label{display:block;font-size:clamp(7px,.9vh,10px);color:rgba(255,255,255,.3);letter-spacing:2px;margin-bottom:3px;}
+.name-input{
+  width:100%;background:rgba(255,0,85,.05);border:1px solid rgba(255,0,85,.22);
+  border-left:2px solid var(--pink);padding:6px 10px;
+  font-size:clamp(14px,1.8vh,20px);color:#fff;outline:none;
+  font-family:'VT323',monospace;letter-spacing:2px;transition:all .2s;border-radius:0;
+  -webkit-appearance:none;
+}
+.name-input::placeholder{color:rgba(255,255,255,.2);}
+.name-input:focus{border-color:var(--blue);border-left-color:var(--blue);box-shadow:inset 0 0 10px rgba(0,229,255,.08);background:rgba(0,229,255,.03);}
+
+/* ── BUTTONS ── */
+.btn-random{
+  width:200px;background:transparent;border:1px solid rgba(0,229,255,.4);color:var(--blue);
+  font-family:'VT323',monospace;font-size:clamp(14px,1.8vh,18px);
+  padding:7px 14px;cursor:pointer;letter-spacing:3px;text-transform:uppercase;
+  transition:all .2s;clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px);
+}
+.btn-random:hover{background:rgba(0,229,255,.1);box-shadow:0 0 12px rgba(0,229,255,.3);color:#fff;}
+.btn-random:active{transform:scale(.96);}
+
+/* ── CONTROLS PANEL ── */
+.controls{flex:1;display:flex;flex-direction:column;gap:7px;justify-content:center;}
+.controls-title{font-size:clamp(8px,1vh,11px);color:rgba(255,255,255,.35);letter-spacing:3px;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid rgba(255,0,85,.2);}
+
+.control-row{
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(255,0,85,.03);border:1px solid rgba(255,0,85,.14);
+  border-left:2px solid rgba(255,0,85,.4);padding:7px 12px;
+  transition:border-color .2s,background .2s;
+}
+.control-row:hover{background:rgba(255,0,85,.06);border-left-color:var(--pink);}
+.control-row:focus-within{border-color:rgba(0,229,255,.4);border-left:2px solid var(--blue);background:rgba(0,229,255,.035);}
+.ctrl-label{font-size:clamp(8px,1.05vh,12px);color:rgba(255,255,255,.5);letter-spacing:2px;flex:0 0 auto;width:120px;white-space:nowrap;}
+
+.selector{display:flex;align-items:center;gap:10px;}
+.arrow-btn{
+  background:transparent;border:none;color:var(--yellow);
+  font-family:'VT323',monospace;font-size:1.1rem;cursor:pointer;
+  text-shadow:2px 2px 0 #000;transition:transform .1s,color .15s;
+  padding:4px 10px;line-height:1;min-width:32px;min-height:32px;
+  display:flex;align-items:center;justify-content:center;
+}
+.arrow-btn:hover{color:var(--pink);}
+.arrow-btn:active{transform:scale(.75);color:var(--magenta);}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.3);box-shadow:0 0 8px currentColor;transition:transform .2s,box-shadow .2s;flex-shrink:0;}
+.swatch:hover{transform:scale(1.15);}
+.style-name{min-width:90px;text-align:center;font-size:clamp(10px,1.4vh,16px);color:#fff;letter-spacing:1px;text-shadow:0 0 8px rgba(255,255,255,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.toggle-wrap{display:flex;align-items:center;gap:10px;}
+.toggle{width:48px;height:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,0,85,.3);border-radius:11px;position:relative;cursor:pointer;transition:background .25s,border-color .25s;}
+.toggle.on{background:rgba(255,0,85,.3);border-color:var(--pink);box-shadow:0 0 10px rgba(255,0,85,.3);}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.5);transition:left .25s,background .25s;}
+.toggle.on::after{left:29px;background:var(--pink);box-shadow:0 0 8px var(--pink);}
+.toggle-label{font-size:clamp(10px,1.4vh,16px);color:rgba(255,255,255,.5);letter-spacing:1px;transition:color .25s;}
+.toggle.on+.toggle-label{color:#fff;text-shadow:0 0 8px var(--pink);}
+
+.ctrl-divider{height:1px;background:rgba(255,0,85,.12);margin:2px 0;}
+
+/* ── SAVE BUTTON ── */
+.btn-create{
+  position:relative;overflow:hidden;width:100%;background:var(--pink);color:#fff;border:none;
+  padding:clamp(10px,1.5vh,14px);font-size:clamp(14px,2.2vh,22px);cursor:pointer;
+  text-transform:uppercase;letter-spacing:4px;
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  margin-top:6px;font-family:'VT323',monospace;text-shadow:1px 1px 0 rgba(0,0,0,.5);
+  transition:background .3s,box-shadow .3s,letter-spacing .25s;
+}
+.btn-create::before{content:"";position:absolute;top:-50%;left:-60%;width:200%;height:200%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.15),transparent 60%);transform:translateX(-100%);transition:transform .45s;}
+.btn-create:hover::before{transform:translateX(150%);}
+.btn-create:hover{background:var(--blue);box-shadow:0 0 28px var(--blue),0 0 55px rgba(0,229,255,.25);color:#000;text-shadow:none;letter-spacing:6px;}
+.btn-create:active{transform:scale(.97);}
+.btn-create:disabled{opacity:.5;pointer-events:none;}
+
+/* ── PROGRESS BAR (for save animation) ── */
+.save-bar-wrap{width:100%;height:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden;border-radius:2px;opacity:0;transition:opacity .3s;}
+.save-bar-wrap.show{opacity:1;}
+.save-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--pink),var(--blue));box-shadow:0 0 8px var(--blue);transition:width .8s ease-out;}
+
+/* ── POWER FLASH ── */
+.power-flash{position:fixed;inset:0;z-index:500;background:#fff;opacity:0;pointer-events:none;}
+@keyframes flash{0%{opacity:.7;}40%{opacity:.25;}65%{opacity:.45;}100%{opacity:0;}}
+.power-flash.on{animation:flash .5s forwards;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .creator-box{flex-direction:column;align-items:center;padding:20px 14px 18px;gap:16px;}
+  .avatar-panel{width:100%;flex-direction:row;justify-content:center;gap:16px;flex-wrap:wrap;}
+  .avatar-display{width:160px;height:210px;}
+  .btn-random{width:160px;}
+  .name-input-wrap{width:160px;}
+  .controls{width:100%;}
+  .ctrl-label{width:100px;font-size:9px;}
+  .style-name{min-width:70px;font-size:13px;}
+  .arrow-btn{padding:4px 8px;}
+}
+@media(max-height:600px) and (orientation:landscape){
+  .scene{padding-top:56px;overflow-y:auto;}
+  .creator-box{gap:14px;padding:14px;}
+  .avatar-display{width:140px;height:184px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <button class="nav-btn" id="backToLogin">◄ НАЗАД</button>
+  <div class="nav-title">DREAMER CREATOR</div>
+  <button class="nav-btn" id="skipBtn" style="border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.3);">ПРОПУСТИТЬ ▶</button>
+</nav>
+
+<canvas id="c-stars"></canvas>
+<canvas id="c-grid"></canvas>
+<canvas id="c-city"></canvas>
+<div class="fog"></div>
+<div class="power-flash" id="powerFlash"></div>
+
+<div class="scene">
+  <div class="page-title">DREAMER CREATOR</div>
+  <div class="page-sub">// CUSTOMIZE YOUR PLAYER //</div>
+
+  <div class="creator-box" id="creatorBox">
+
+    <!-- LEFT: Avatar Display -->
+    <div class="avatar-panel">
+      <div class="avatar-label">&gt; PLAYER_SPRITE &lt;</div>
+      <div class="avatar-display" id="avatarDisplay">
+        <div class="scan-line"></div>
+        <div class="display-flicker"></div>
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <svg id="pixelChar" class="pixel-char" viewBox="0 0 24 32" xmlns="http://www.w3.org/2000/svg">
+          <!-- BACK HAIR (Long) -->
+          <g id="hair-2-back" class="hair-style-back" style="display:none">
+            <rect x="3" y="10" width="18" height="15" fill="var(--hair-color)"/>
+          </g>
+          <!-- SKIN / BODY -->
+          <rect x="5" y="4" width="14" height="12" fill="var(--skin-color)"/>
+          <rect x="4" y="8" width="1" height="5" fill="var(--skin-color)"/>
+          <rect x="19" y="8" width="1" height="5" fill="var(--skin-color)"/>
+          <rect x="10" y="16" width="4" height="2" fill="var(--skin-color)"/>
+          <!-- Arms -->
+          <rect x="5" y="18" width="2" height="7" fill="var(--skin-color)"/>
+          <rect x="17" y="18" width="2" height="7" fill="var(--skin-color)"/>
+          <rect x="4" y="23" width="1" height="2" fill="var(--skin-color)"/>
+          <rect x="19" y="23" width="1" height="2" fill="var(--skin-color)"/>
+          <!-- Legs -->
+          <rect x="8" y="26" width="3" height="4" fill="var(--skin-color)"/>
+          <rect x="13" y="26" width="3" height="4" fill="var(--skin-color)"/>
+          <!-- EYES (Omori-style) -->
+          <rect x="8" y="12" width="2" height="3" fill="#000"/>
+          <rect x="14" y="12" width="2" height="3" fill="#000"/>
+          <!-- Blush -->
+          <rect x="5" y="14" width="2" height="1" fill="#ff6a9f" opacity="0.45"/>
+          <rect x="17" y="14" width="2" height="1" fill="#ff6a9f" opacity="0.45"/>
+
+          <!-- SHIRT 1: Basic Tee -->
+          <g id="shirt-1" class="shirt-style">
+            <rect x="7" y="17" width="10" height="7" fill="var(--shirt-color)"/>
+            <rect x="4" y="17" width="3" height="4" fill="var(--shirt-color)"/>
+            <rect x="17" y="17" width="3" height="4" fill="var(--shirt-color)"/>
+            <rect x="10" y="17" width="4" height="1" fill="var(--skin-color)"/>
+          </g>
+          <!-- SHIRT 2: Tank (Omori-style) -->
+          <g id="shirt-2" class="shirt-style" style="display:none">
+            <rect x="7" y="17" width="10" height="7" fill="var(--shirt-color)"/>
+            <rect x="8" y="17" width="8" height="2" fill="var(--skin-color)"/>
+            <rect x="7" y="17" width="2" height="2" fill="var(--shirt-color)"/>
+            <rect x="15" y="17" width="2" height="2" fill="var(--shirt-color)"/>
+          </g>
+          <!-- SHIRT 3: Cyber Jacket -->
+          <g id="shirt-3" class="shirt-style" style="display:none">
+            <rect x="9" y="17" width="6" height="7" fill="#111"/>
+            <rect x="7" y="17" width="3" height="8" fill="var(--shirt-color)"/>
+            <rect x="4" y="17" width="4" height="6" fill="var(--shirt-color)"/>
+            <rect x="14" y="17" width="3" height="8" fill="var(--shirt-color)"/>
+            <rect x="16" y="17" width="4" height="6" fill="var(--shirt-color)"/>
+            <rect x="11" y="17" width="1" height="7" fill="rgba(255,255,255,0.2)"/>
+          </g>
+          <!-- SHIRT 4: Hoodie -->
+          <g id="shirt-4" class="shirt-style" style="display:none">
+            <rect x="6" y="16" width="12" height="8" fill="var(--shirt-color)"/>
+            <rect x="4" y="17" width="4" height="6" fill="var(--shirt-color)"/>
+            <rect x="16" y="17" width="4" height="6" fill="var(--shirt-color)"/>
+            <rect x="9" y="16" width="6" height="2" fill="rgba(0,0,0,.3)"/>
+            <rect x="11" y="17" width="2" height="7" fill="rgba(0,0,0,.2)"/>
+            <rect x="10" y="15" width="4" height="2" fill="var(--shirt-color)"/>
+          </g>
+
+          <!-- PANTS 1: Shorts -->
+          <g id="pants-1" class="pants-style">
+            <rect x="7" y="24" width="10" height="3" fill="var(--pants-color)"/>
+            <rect x="7" y="27" width="4" height="2" fill="var(--pants-color)"/>
+            <rect x="13" y="27" width="4" height="2" fill="var(--pants-color)"/>
+            <rect x="11" y="25" width="2" height="4" fill="#000" opacity="0.3"/>
+          </g>
+          <!-- PANTS 2: Long Trousers -->
+          <g id="pants-2" class="pants-style" style="display:none">
+            <rect x="7" y="24" width="10" height="3" fill="var(--pants-color)"/>
+            <rect x="7" y="27" width="4" height="4" fill="var(--pants-color)"/>
+            <rect x="13" y="27" width="4" height="4" fill="var(--pants-color)"/>
+            <rect x="11" y="25" width="2" height="6" fill="#000" opacity="0.3"/>
+          </g>
+          <!-- PANTS 3: Cargo -->
+          <g id="pants-3" class="pants-style" style="display:none">
+            <rect x="7" y="24" width="10" height="3" fill="var(--pants-color)"/>
+            <rect x="7" y="27" width="4" height="4" fill="var(--pants-color)"/>
+            <rect x="13" y="27" width="4" height="4" fill="var(--pants-color)"/>
+            <rect x="7" y="26" width="2" height="3" fill="rgba(0,0,0,.25)"/>
+            <rect x="15" y="26" width="2" height="3" fill="rgba(0,0,0,.25)"/>
+            <rect x="11" y="25" width="2" height="6" fill="#000" opacity="0.3"/>
+          </g>
+
+          <!-- SHOES -->
+          <rect x="7" y="30" width="4" height="2" fill="var(--shoes-color)"/>
+          <rect x="13" y="30" width="4" height="2" fill="var(--shoes-color)"/>
+
+          <!-- HAIR 1: Messy (Omori) -->
+          <g id="hair-1" class="hair-style">
+            <rect x="5" y="3" width="14" height="4" fill="var(--hair-color)"/>
+            <rect x="4" y="5" width="1" height="4" fill="var(--hair-color)"/>
+            <rect x="19" y="5" width="1" height="4" fill="var(--hair-color)"/>
+            <rect x="5" y="7" width="3" height="4" fill="var(--hair-color)"/>
+            <rect x="10" y="7" width="4" height="2" fill="var(--hair-color)"/>
+            <rect x="16" y="7" width="3" height="4" fill="var(--hair-color)"/>
+            <rect x="12" y="1" width="2" height="2" fill="var(--hair-color)"/>
+          </g>
+          <!-- HAIR 2: Fringe + Bow -->
+          <g id="hair-2" class="hair-style" style="display:none">
+            <rect x="5" y="3" width="14" height="3" fill="var(--hair-color)"/>
+            <rect x="4" y="4" width="2" height="8" fill="var(--hair-color)"/>
+            <rect x="18" y="4" width="2" height="8" fill="var(--hair-color)"/>
+            <rect x="6" y="6" width="12" height="2" fill="var(--hair-color)"/>
+            <rect x="17" y="1" width="4" height="3" fill="#ff00ea"/>
+            <rect x="18" y="2" width="2" height="1" fill="rgba(255,255,255,0.4)"/>
+          </g>
+          <!-- HAIR 3: Cyber Spikes -->
+          <g id="hair-3" class="hair-style" style="display:none">
+            <rect x="6" y="2" width="12" height="4" fill="var(--hair-color)"/>
+            <rect x="4" y="1" width="3" height="5" fill="var(--hair-color)"/>
+            <rect x="8" y="0" width="2" height="3" fill="var(--hair-color)"/>
+            <rect x="14" y="0" width="3" height="4" fill="var(--hair-color)"/>
+            <rect x="18" y="2" width="2" height="6" fill="var(--hair-color)"/>
+            <rect x="4" y="6" width="2" height="3" fill="var(--hair-color)"/>
+          </g>
+          <!-- HAIR 4: Undercut -->
+          <g id="hair-4" class="hair-style" style="display:none">
+            <rect x="5" y="4" width="14" height="3" fill="var(--hair-color)"/>
+            <rect x="4" y="6" width="3" height="3" fill="var(--hair-color)"/>
+            <rect x="17" y="6" width="3" height="3" fill="var(--hair-color)"/>
+            <rect x="5" y="7" width="6" height="3" fill="var(--hair-color)"/>
+          </g>
+
+          <!-- GLASSES accessory -->
+          <g id="glasses-layer" style="display:var(--acc-display)">
+            <rect x="4" y="13" width="16" height="1" fill="rgba(255,255,255,0.6)"/>
+            <rect x="5" y="11" width="5" height="4" fill="var(--magenta,#ff00ea)"/>
+            <rect x="6" y="12" width="2" height="1" fill="rgba(255,255,255,0.5)"/>
+            <rect x="14" y="11" width="5" height="4" fill="var(--blue,#00e5ff)"/>
+            <rect x="15" y="12" width="2" height="1" fill="rgba(255,255,255,0.5)"/>
+          </g>
+          <!-- MASK accessory -->
+          <g id="mask-layer" style="display:none">
+            <rect x="7" y="14" width="10" height="4" fill="rgba(0,0,0,.7)"/>
+            <rect x="8" y="15" width="2" height="2" fill="var(--blue,#00e5ff)" opacity=".6"/>
+            <rect x="14" y="15" width="2" height="2" fill="var(--blue,#00e5ff)" opacity=".6"/>
+            <rect x="7" y="17" width="10" height="1" fill="rgba(255,255,255,.1)"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Name input -->
+      <div class="name-input-wrap">
+        <span class="name-input-label">&gt; PLAYER_NAME</span>
+        <input type="text" class="name-input" id="nameInput" placeholder="ИМЯ ИГРОКА" maxlength="12" spellcheck="false">
+      </div>
+      <div class="name-tag" id="nameTag">PLAYER_01<br><span style="color:var(--blue);font-size:.7em">READY</span></div>
+      <button class="btn-random" id="btnRandom">⚄ RANDOM</button>
+    </div>
+
+    <!-- RIGHT: Controls -->
+    <div class="controls">
+      <div class="controls-title">// CUSTOMIZE_PARAMS //</div>
+
+      <div class="control-row">
+        <span class="ctrl-label">SKIN</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('skinColor',-1)">◀</button>
+          <div class="swatch" id="skinColor-swatch"></div>
+          <button class="arrow-btn" onclick="change('skinColor',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="ctrl-label">ПРИЧЕСКА</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('hairStyle',-1)">◀</button>
+          <span class="style-name" id="hairStyle-name">ВЗЪЕРОШЕННАЯ</span>
+          <button class="arrow-btn" onclick="change('hairStyle',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="ctrl-label">ЦВЕТ ВОЛОС</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('hairColor',-1)">◀</button>
+          <div class="swatch" id="hairColor-swatch"></div>
+          <button class="arrow-btn" onclick="change('hairColor',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="ctrl-divider"></div>
+
+      <div class="control-row">
+        <span class="ctrl-label">ОДЕЖДА</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('shirtStyle',-1)">◀</button>
+          <span class="style-name" id="shirtStyle-name">ФУТБОЛКА</span>
+          <button class="arrow-btn" onclick="change('shirtStyle',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="ctrl-label">ЦВЕТ ОДЕЖДЫ</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('shirtColor',-1)">◀</button>
+          <div class="swatch" id="shirtColor-swatch"></div>
+          <button class="arrow-btn" onclick="change('shirtColor',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="ctrl-label">ШТАНЫ</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('pantsStyle',-1)">◀</button>
+          <span class="style-name" id="pantsStyle-name">ШОРТЫ</span>
+          <button class="arrow-btn" onclick="change('pantsStyle',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="ctrl-label">ЦВЕТ ШТАНОВ</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('pantsColor',-1)">◀</button>
+          <div class="swatch" id="pantsColor-swatch"></div>
+          <button class="arrow-btn" onclick="change('pantsColor',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="ctrl-label">ОБУВЬ</span>
+        <div class="selector">
+          <button class="arrow-btn" onclick="change('shoesColor',-1)">◀</button>
+          <div class="swatch" id="shoesColor-swatch"></div>
+          <button class="arrow-btn" onclick="change('shoesColor',1)">▶</button>
+        </div>
+      </div>
+
+      <div class="ctrl-divider"></div>
+
+      <div class="control-row">
+        <span class="ctrl-label">КИБЕР-ОЧКИ</span>
+        <div class="toggle-wrap">
+          <div class="toggle" id="glassesToggle" onclick="toggleAcc('glasses')"></div>
+          <span class="toggle-label" id="glassesLabel">OFF</span>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="ctrl-label">МАСКА</span>
+        <div class="toggle-wrap">
+          <div class="toggle" id="maskToggle" onclick="toggleAcc('mask')"></div>
+          <span class="toggle-label" id="maskLabel">OFF</span>
+        </div>
+      </div>
+
+      <button class="btn-create" id="btnCreate">[ СОЗДАТЬ ПЕРСОНАЖА ]</button>
+      <div class="save-bar-wrap" id="saveBarWrap">
+        <div class="save-bar" id="saveBar"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ── DEVICE ── */
+const IS_MOBILE=window.innerWidth<768||('ontouchstart' in window);
+const STAR_N=IS_MOBILE?600:2400;
+const MAX_DPR=IS_MOBILE?1:Math.min(devicePixelRatio,2);
+let hidden=false;
+document.addEventListener('visibilitychange',()=>hidden=document.hidden);
+
+function navigateTo(url){
+  const pf=document.getElementById('powerFlash');
+  pf.style.cssText='position:fixed;inset:0;z-index:999;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.35s;';
+  requestAnimationFrame(()=>{pf.style.opacity='1';setTimeout(()=>window.location.href=url,400);});
+}
+
+/* ── NAV BUTTONS ── */
+document.getElementById('backToLogin').addEventListener('click',()=>navigateTo('/'));
+document.getElementById('skipBtn').addEventListener('click',()=>navigateTo('/index.html'));
+
+/* ── THREE.JS STARFIELD ── */
+(function(){
+  const canvas=document.getElementById('c-stars');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true});
+  renderer.setPixelRatio(MAX_DPR);renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0,0);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,2000);
+  camera.position.z=400;
+  const pos=new Float32Array(STAR_N*3),col=new Float32Array(STAR_N*3);
+  const pal=[[1,1,1],[1,.55,.75],[0,.9,1],[.62,0,1],[1,.4,.6]];
+  for(let i=0;i<STAR_N;i++){
+    pos[i*3]=(Math.random()-.5)*1800;pos[i*3+1]=(Math.random()-.5)*1800;pos[i*3+2]=(Math.random()-.5)*1400;
+    const c=pal[Math.floor(Math.random()*pal.length)];col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const stars=new THREE.Points(geo,new THREE.PointsMaterial({size:IS_MOBILE?1.6:2.2,vertexColors:true,transparent:true,opacity:.9,sizeAttenuation:true}));
+  scene.add(stars);
+  let mx=0,my=0,tx=0,ty=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
+  document.addEventListener('touchmove',e=>{const t=e.touches[0];mx=(t.clientX/innerWidth-.5)*2;my=(t.clientY/innerHeight-.5)*2;},{passive:true});
+  (function loop(){requestAnimationFrame(loop);if(hidden)return;tx+=(mx-tx)*.04;ty+=(my-ty)*.04;stars.rotation.x=ty*.18;stars.rotation.y=tx*.18;stars.rotation.z+=.0002;renderer.render(scene,camera);})();
+  window.addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
+})();
+
+/* ── TRON GRID ── */
+(function(){
+  const cv=document.getElementById('c-grid'),ctx=cv.getContext('2d');
+  let W,H;
+  function resize(){W=cv.width=innerWidth;H=cv.height=Math.floor(innerHeight*.42);cv.style.height=H+'px';}
+  resize();window.addEventListener('resize',resize);
+  let off=0;const COLS=IS_MOBILE?14:24,ROWS=IS_MOBILE?14:22;
+  (function draw(){
+    if(!hidden){
+      ctx.clearRect(0,0,W,H);const vx=W/2,vy=0;
+      for(let r=0;r<=ROWS;r++){const t=((r/ROWS)+off)%1,y=vy+t*H,hw=vx*t*1.85,a=Math.pow(t,.5)*.55;ctx.strokeStyle=`rgba(0,229,255,${a})`;ctx.lineWidth=t*1.4;ctx.beginPath();ctx.moveTo(vx-hw,y);ctx.lineTo(vx+hw,y);ctx.stroke();}
+      for(let c=-COLS/2;c<=COLS/2;c++){const nx=c/(COLS/2),xB=vx+nx*W*.92,a=(1-Math.abs(nx)*.65)*.38;ctx.strokeStyle=`rgba(0,229,255,${a})`;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(vx,vy);ctx.lineTo(xB,H);ctx.stroke();}
+      ctx.save();ctx.shadowColor='rgba(255,0,85,.9)';ctx.shadowBlur=14;ctx.strokeStyle='rgba(255,0,85,.55)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(W,1);ctx.stroke();ctx.restore();
+    }
+    off=(off+.005)%1;requestAnimationFrame(draw);
+  })();
+})();
+
+/* ── NEON CITY (desktop only) ── */
+!IS_MOBILE&&(function(){
+  const cv=document.getElementById('c-city'),ctx=cv.getContext('2d'),H=200;
+  cv.height=H;let buildings=[];
+  function buildSkyline(W){buildings=[];for(let x=-28;x<W+28;x+=28*(.5+Math.random()*.9)){const bw=28*(.55+Math.random()*1.1),bh=35+Math.random()*140,wins=[];const cols=Math.floor(bw/8),rows=Math.floor(bh/12);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(Math.random()>.48)wins.push({c,r,col:Math.random()>.6?`rgba(255,0,${80+Math.floor(Math.random()*60)},`:`rgba(0,${140+Math.floor(Math.random()*100)},255,`,on:Math.random()>.35});}buildings.push({x,w:bw,h:bh,wins,body:Math.random()>.5?'#0d0626':'#08031e',antenna:bh>75&&Math.random()>.6});}}
+  function pos(){const GH=Math.floor(innerHeight*.42);cv.style.bottom=GH+'px';cv.style.left='0';}
+  function resize(){cv.width=innerWidth;pos();buildSkyline(innerWidth);}
+  resize();window.addEventListener('resize',resize);
+  setInterval(()=>{if(!hidden)buildings.forEach(b=>b.wins.forEach(w=>{if(Math.random()>.94)w.on=!w.on;}));},350);
+  (function draw(){if(!hidden){ctx.clearRect(0,0,cv.width,H);buildings.forEach(b=>{const by=H-b.h;ctx.fillStyle=b.body;ctx.fillRect(b.x,by,b.w,b.h);const g=ctx.createLinearGradient(b.x,0,b.x+b.w,0);g.addColorStop(0,'rgba(0,140,255,.14)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(b.x,by,b.w,b.h);b.wins.forEach(w=>{if(!w.on)return;ctx.fillStyle=w.col+'.85)';ctx.shadowColor=w.col+'1)';ctx.shadowBlur=5;ctx.fillRect(b.x+3+w.c*8,by+4+w.r*12,4,5);});ctx.shadowBlur=0;if(b.antenna){ctx.strokeStyle='rgba(255,0,85,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(b.x+b.w/2,by);ctx.lineTo(b.x+b.w/2,by-16);ctx.stroke();if(Date.now()%2400>1200){ctx.fillStyle='rgba(255,0,85,.95)';ctx.shadowColor='rgba(255,0,85,1)';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(b.x+b.w/2,by-17,2.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}}});}requestAnimationFrame(draw);})();
+})();
+
+/* ── AUDIO ── */
+const SFX=(function(){
+  let ac;
+  function init(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}
+  function tone(freq,dur,type='square',vol=.14,slide=null){try{init();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+dur);g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.start();o.stop(ac.currentTime+dur);}catch(e){}}
+  return{
+    tick(){tone(400+Math.random()*300,.04,'square',.08);},
+    toggle(){tone(600,.06,'square',.12,900);},
+    save(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.1,'square',.13),i*80));},
+    random(){tone(300,.04,'square',.1,1200);setTimeout(()=>tone(900,.04,'square',.1,300),50);},
+    powerOn(){try{init();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='sawtooth';o.frequency.setValueAtTime(70,ac.currentTime);o.frequency.exponentialRampToValueAtTime(450,ac.currentTime+.45);g.gain.setValueAtTime(.001,ac.currentTime);g.gain.linearRampToValueAtTime(.18,ac.currentTime+.06);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.55);o.start();o.stop(ac.currentTime+.6);}catch(e){}}
+  };
+})();
+
+/* ── CHARACTER CONFIG ── */
+const config={
+  skinColor:{val:1,max:6,type:'color',var:'--skin-color',arr:['#ffffff','#f1c27d','#c68642','#8d5524','#ffcba4','#00ffff'],names:['БЕЛЫЙ','СВЕТЛЫЙ','СМУГЛЫЙ','ТЕМНЫЙ','ПЕРСИК','КИБЕР']},
+  hairStyle:{val:1,max:4,type:'style',prefix:'hair',names:['ВЗЪЕРОШЕННАЯ','С БАНТИКОМ','КИБЕР-ШИПЫ','АНДЕРКАТ']},
+  hairColor:{val:1,max:7,type:'color',var:'--hair-color',arr:['#000000','#633314','#d4a017','#ff0055','#00e5ff','#ffffff','#9d00ff'],names:['ЧЕРНЫЙ','КОРИЧН.','БЛОНД','РОЗОВЫЙ','КИБЕР','БЕЛЫЙ','ФИОЛЕТ.']},
+  shirtStyle:{val:1,max:4,type:'style',prefix:'shirt',names:['ФУТБОЛКА','МАЙКА','КУРТКА','ХУДИ']},
+  shirtColor:{val:1,max:6,type:'color',var:'--shirt-color',arr:['#000000','#00e5ff','#ff0055','#ff00ea','#ffffff','#320073'],names:['ЧЕРНЫЙ','ЦИАН','ПИНК','МАГЕНТ.','БЕЛЫЙ','ПУРПУР']},
+  pantsStyle:{val:1,max:3,type:'style',prefix:'pants',names:['ШОРТЫ','БРЮКИ','КАРГО']},
+  pantsColor:{val:1,max:5,type:'color',var:'--pants-color',arr:['#000000','#1a1a4a','#2a2a2a','#ff0055','#00e5ff'],names:['ЧЕРНЫЙ','СИНИЙ','СЕРЫЙ','ПИНК','ЦИАН']},
+  shoesColor:{val:1,max:5,type:'color',var:'--shoes-color',arr:['#222222','#ffffff','#ff0055','#00e5ff','#ffea00'],names:['ЧЕРНЫЙ','БЕЛЫЙ','ПИНК','ЦИАН','ЗОЛОТО']}
+};
+
+const accs={glasses:false,mask:false};
+
+/* ── UPDATE UI ── */
+function updateUI(category){
+  const item=config[category];
+  if(item.type==='color'){
+    const sw=document.getElementById(category+'-swatch');
+    if(sw){const color=item.arr[item.val-1];sw.style.background=color;sw.style.boxShadow=`0 0 8px ${color}`;}
+  } else {
+    const nm=document.getElementById(category+'-name');
+    if(nm) nm.textContent=item.names[item.val-1];
+  }
+}
+
+function triggerCharGlitch(){
+  const ch=document.getElementById('pixelChar');
+  ch.classList.remove('glitch');void ch.offsetWidth;ch.classList.add('glitch');
+  setTimeout(()=>ch.classList.remove('glitch'),280);
+}
+
+function change(category,dir){
+  const item=config[category];
+  item.val+=dir;
+  if(item.val>item.max) item.val=1;
+  if(item.val<1) item.val=item.max;
+  SFX.tick();triggerCharGlitch();
+  if(item.type==='color'){
+    document.documentElement.style.setProperty(item.var,item.arr[item.val-1]);
+  } else {
+    document.querySelectorAll('.'+item.prefix+'-style').forEach(el=>el.style.display='none');
+    document.querySelectorAll('.'+item.prefix+'-style-back').forEach(el=>el.style.display='none');
+    const f=document.getElementById(item.prefix+'-'+item.val);if(f)f.style.display='block';
+    const b=document.getElementById(item.prefix+'-'+item.val+'-back');if(b)b.style.display='block';
+  }
+  updateUI(category);
+}
+
+function toggleAcc(type){
+  accs[type]=!accs[type];
+  document.getElementById(type+'-layer').style.display=accs[type]?'block':'none';
+  const tog=document.getElementById(type+'Toggle');
+  const lbl=document.getElementById(type+'Label');
+  tog.classList.toggle('on',accs[type]);
+  lbl.textContent=accs[type]?'ON':'OFF';
+  SFX.toggle();triggerCharGlitch();
+}
+
+/* ── RANDOMIZE ── */
+document.getElementById('btnRandom').addEventListener('click',()=>{
+  SFX.random();
+  Object.keys(config).forEach(cat=>{
+    config[cat].val=1+Math.floor(Math.random()*config[cat].max);
+    const item=config[cat];
+    if(item.type==='color'){
+      document.documentElement.style.setProperty(item.var,item.arr[item.val-1]);
+    } else {
+      document.querySelectorAll('.'+item.prefix+'-style').forEach(el=>el.style.display='none');
+      document.querySelectorAll('.'+item.prefix+'-style-back').forEach(el=>el.style.display='none');
+      const f=document.getElementById(item.prefix+'-'+item.val);if(f)f.style.display='block';
+      const b=document.getElementById(item.prefix+'-'+item.val+'-back');if(b)b.style.display='block';
+    }
+    updateUI(cat);
+  });
+  // random accessories
+  ['glasses','mask'].forEach(type=>{
+    accs[type]=Math.random()>.7;
+    document.getElementById(type+'-layer').style.display=accs[type]?'block':'none';
+    document.getElementById(type+'Toggle').classList.toggle('on',accs[type]);
+    document.getElementById(type+'Label').textContent=accs[type]?'ON':'OFF';
+  });
+  triggerCharGlitch();
+});
+
+/* ── NAME INPUT ── */
+document.getElementById('nameInput').addEventListener('input',function(){
+  const v=this.value.trim().toUpperCase()||'PLAYER_01';
+  document.getElementById('nameTag').innerHTML=v+'<br><span style="color:var(--blue);font-size:.7em">READY</span>';
+  SFX.tick();
+});
+
+/* ── GENERATE MINI AVATAR SVG ── */
+function generateMiniSVG(cfg){
+  const skin=cfg.skinColor;const hair=cfg.hairColor;const shirt=cfg.shirtColor;const pants=cfg.pantsColor;
+  return `<svg viewBox="0 0 16 22" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="0" width="8" height="2" fill="${hair}"/>
+    <rect x="3" y="1" width="10" height="5" fill="${skin}"/>
+    <rect x="5" y="4" width="2" height="1" fill="#000"/>
+    <rect x="9" y="4" width="2" height="1" fill="#000"/>
+    <rect x="3" y="6" width="10" height="6" fill="${shirt}"/>
+    <rect x="1" y="6" width="2" height="5" fill="${skin}"/>
+    <rect x="13" y="6" width="2" height="5" fill="${skin}"/>
+    <rect x="4" y="12" width="8" height="3" fill="${pants}"/>
+    <rect x="4" y="15" width="3" height="4" fill="${skin}"/>
+    <rect x="9" y="15" width="3" height="4" fill="${skin}"/>
+  </svg>`;
+}
+
+/* ── SAVE & NAVIGATE ── */
+document.getElementById('btnCreate').addEventListener('click',()=>{
+  const btn=document.getElementById('btnCreate');
+  const box=document.getElementById('creatorBox');
+  const flash=document.getElementById('powerFlash');
+  const barWrap=document.getElementById('saveBarWrap');
+  const bar=document.getElementById('saveBar');
+  const nameVal=document.getElementById('nameInput').value.trim().toUpperCase()||'PLAYER_01';
+
+  SFX.save();
+  btn.disabled=true;btn.textContent='[ СОХРАНЕНИЕ... ]';
+  barWrap.classList.add('show');
+
+  // Animate bar
+  setTimeout(()=>bar.style.width='100%',50);
+
+  flash.classList.add('on');
+  setTimeout(()=>flash.classList.remove('on'),500);
+  box.classList.add('saved');
+
+  // Build config snapshot
+  const colorCfg={
+    skinColor:config.skinColor.arr[config.skinColor.val-1],
+    hairColor:config.hairColor.arr[config.hairColor.val-1],
+    shirtColor:config.shirtColor.arr[config.shirtColor.val-1],
+    pantsColor:config.pantsColor.arr[config.pantsColor.val-1],
+    shoesColor:config.shoesColor.arr[config.shoesColor.val-1],
+    hairStyle:config.hairStyle.val,
+    shirtStyle:config.shirtStyle.val,
+    pantsStyle:config.pantsStyle.val,
+    glasses:accs.glasses,
+    mask:accs.mask,
+    playerName:nameVal
+  };
+
+  // Save full config
+  try{
+    localStorage.setItem('cyber_avatar',JSON.stringify(colorCfg));
+    localStorage.setItem('cyber_avatar_mini',generateMiniSVG(colorCfg));
+    // Also save name to user object if exists
+    const u=JSON.parse(localStorage.getItem('cyber_user')||sessionStorage.getItem('cyber_user')||'{}');
+    u.playerName=nameVal;
+    if(localStorage.getItem('cyber_user')) localStorage.setItem('cyber_user',JSON.stringify(u));
+    else sessionStorage.setItem('cyber_user',JSON.stringify(u));
+  }catch(ex){}
+
+  // Save to backend API
+  fetch('/api/avatar/save/',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+    body:JSON.stringify(colorCfg),
+    credentials:'include'
+  }).catch(()=>{});
+
+  function getCookie(n){const v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:'';}
+
+  document.getElementById('nameTag').innerHTML=nameVal+'<br><span style="color:#00ff88;font-size:.7em">SAVED ✓</span>';
+  triggerCharGlitch();
+
+  setTimeout(()=>navigateTo('/index.html'),1200);
+});
+
+/* ── INIT ── */
+window.addEventListener('load',()=>{
+  const flash=document.getElementById('powerFlash');
+  flash.classList.add('on');SFX.powerOn();
+  setTimeout(()=>flash.classList.remove('on'),600);
+  Object.keys(config).forEach(updateUI);
+  document.getElementById('glasses-layer').style.display='none';
+  document.getElementById('mask-layer').style.display='none';
+  // Load existing user name
+  try{
+    const u=JSON.parse(localStorage.getItem('cyber_user')||sessionStorage.getItem('cyber_user')||'{}');
+    if(u.playerName){document.getElementById('nameInput').value=u.playerName;document.getElementById('nameTag').innerHTML=u.playerName+'<br><span style="color:var(--blue);font-size:.7em">READY</span>';}
+    else if(u.username){document.getElementById('nameInput').value=u.username;}
+  }catch(ex){}
+  // Load previously saved avatar config
+  try{
+    const saved=JSON.parse(localStorage.getItem('cyber_avatar')||'null');
+    if(saved){
+      // Restore colors
+      if(saved.skinColor){const idx=config.skinColor.arr.indexOf(saved.skinColor);if(idx>=0){config.skinColor.val=idx+1;document.documentElement.style.setProperty('--skin-color',saved.skinColor);}}
+      if(saved.hairColor){const idx=config.hairColor.arr.indexOf(saved.hairColor);if(idx>=0){config.hairColor.val=idx+1;document.documentElement.style.setProperty('--hair-color',saved.hairColor);}}
+      if(saved.shirtColor){const idx=config.shirtColor.arr.indexOf(saved.shirtColor);if(idx>=0){config.shirtColor.val=idx+1;document.documentElement.style.setProperty('--shirt-color',saved.shirtColor);}}
+      if(saved.pantsColor){const idx=config.pantsColor.arr.indexOf(saved.pantsColor);if(idx>=0){config.pantsColor.val=idx+1;document.documentElement.style.setProperty('--pants-color',saved.pantsColor);}}
+      if(saved.shoesColor){const idx=config.shoesColor.arr.indexOf(saved.shoesColor);if(idx>=0){config.shoesColor.val=idx+1;document.documentElement.style.setProperty('--shoes-color',saved.shoesColor);}}
+      // Restore styles
+      ['hair','shirt','pants'].forEach(p=>{
+        const key=p+'Style';const v=saved[key];
+        if(v&&config[key]){
+          config[key].val=v;
+          document.querySelectorAll('.'+p+'-style').forEach(el=>el.style.display='none');
+          document.querySelectorAll('.'+p+'-style-back').forEach(el=>el.style.display='none');
+          const f=document.getElementById(p+'-'+v);if(f)f.style.display='block';
+          const b=document.getElementById(p+'-'+v+'-back');if(b)b.style.display='block';
+        }
+      });
+      // Restore accessories
+      if(saved.glasses){accs.glasses=true;document.getElementById('glasses-layer').style.display='block';document.getElementById('glassesToggle').classList.add('on');document.getElementById('glassesLabel').textContent='ON';}
+      if(saved.mask){accs.mask=true;document.getElementById('mask-layer').style.display='block';document.getElementById('maskToggle').classList.add('on');document.getElementById('maskLabel').textContent='ON';}
+      Object.keys(config).forEach(updateUI);
+    }
+  }catch(ex){}
+});
+</script>
+</body>
+</html>

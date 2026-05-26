@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADMIN // CYBER PORTAL</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff0055;--magenta:#ff00ea;--blue:#00e5ff;--purple:#9d00ff;--green:#00ff88;--yellow:#ffea00;--bg:#02000a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:#fff;font-family:'VT323',monospace;min-height:100%;}
+.top-bar{background:rgba(255,0,85,.1);border-bottom:1px solid rgba(255,0,85,.3);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;}
+.top-bar-title{font-family:'Press Start 2P',cursive;font-size:10px;color:var(--pink);letter-spacing:3px;text-shadow:0 0 10px var(--pink);}
+.top-bar a{color:var(--blue);font-size:16px;letter-spacing:2px;text-decoration:none;border:1px solid var(--blue);padding:4px 12px;}
+.container{max-width:1100px;margin:0 auto;padding:20px;}
+.tabs{display:flex;gap:0;border-bottom:1px solid rgba(255,0,85,.3);margin-bottom:20px;flex-wrap:wrap;}
+.tab-btn{background:transparent;border:1px solid rgba(255,0,85,.2);border-bottom:none;color:rgba(255,255,255,.4);font-family:'VT323',monospace;font-size:17px;padding:8px 18px;cursor:pointer;letter-spacing:2px;transition:.2s;}
+.tab-btn.active{color:var(--pink);border-color:var(--pink);background:rgba(255,0,85,.07);}
+.tab-btn:hover{color:#fff;border-color:rgba(255,0,85,.5);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+h2{font-size:22px;color:var(--blue);letter-spacing:3px;margin-bottom:14px;text-shadow:0 0 8px var(--blue);}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;}
+.form-field{display:flex;flex-direction:column;gap:4px;}
+.form-field label{font-size:12px;color:rgba(255,255,255,.4);letter-spacing:2px;}
+.form-field input,.form-field select,.form-field textarea{background:rgba(255,0,85,.05);border:1px solid rgba(255,0,85,.25);border-left:2px solid var(--pink);color:#fff;font-family:'VT323',monospace;font-size:18px;padding:7px 10px;outline:none;letter-spacing:1px;}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--blue);border-left-color:var(--blue);}
+.form-field select option{background:#0a0020;color:#fff;}
+.form-field textarea{resize:vertical;min-height:70px;}
+.btn{background:var(--pink);color:#fff;border:none;font-family:'VT323',monospace;font-size:18px;padding:9px 24px;cursor:pointer;letter-spacing:3px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:.2s;}
+.btn:hover{background:var(--blue);color:#000;}
+.btn.secondary{background:transparent;border:1px solid var(--blue);color:var(--blue);}
+.btn.danger{background:transparent;border:1px solid var(--pink);color:var(--pink);}
+.data-table{width:100%;border-collapse:collapse;margin-top:16px;}
+.data-table th{background:rgba(255,0,85,.1);color:var(--pink);font-size:13px;letter-spacing:2px;padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,0,85,.3);}
+.data-table td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);font-size:17px;color:rgba(255,255,255,.7);}
+.data-table tr:hover td{background:rgba(255,0,85,.04);}
+.badge{display:inline-block;font-size:11px;font-family:'Press Start 2P',cursive;padding:2px 7px;border-radius:2px;letter-spacing:1px;}
+.badge.common{background:rgba(0,229,255,.1);color:var(--blue);border:1px solid rgba(0,229,255,.3);}
+.badge.rare{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.3);}
+.badge.epic{background:rgba(157,0,255,.1);color:var(--purple);border:1px solid rgba(157,0,255,.3);}
+.badge.legendary{background:rgba(255,234,0,.1);color:var(--yellow);border:1px solid rgba(255,234,0,.3);}
+.msg{padding:10px 14px;margin-top:10px;font-size:17px;letter-spacing:2px;border-radius:2px;display:none;}
+.msg.ok{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.3);display:block;}
+.msg.err{background:rgba(255,0,85,.1);color:var(--pink);border:1px solid rgba(255,0,85,.3);display:block;}
+.section-sep{height:1px;background:rgba(255,0,85,.15);margin:22px 0;}
+.notice-urgency{color:var(--pink);font-size:13px;}
+.delete-btn{background:transparent;border:1px solid rgba(255,0,85,.3);color:rgba(255,0,85,.6);font-family:'VT323',monospace;font-size:15px;padding:2px 10px;cursor:pointer;}
+.delete-btn:hover{background:rgba(255,0,85,.15);color:var(--pink);}
+#toast{position:fixed;bottom:20px;right:20px;background:rgba(0,255,136,.15);border:1px solid var(--green);color:var(--green);font-size:16px;padding:10px 18px;letter-spacing:2px;z-index:999;opacity:0;transition:.3s;pointer-events:none;}
+#toast.show{opacity:1;}
+#toast.err{background:rgba(255,0,85,.15);border-color:var(--pink);color:var(--pink);}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="top-bar-title">⬡ CYBER PORTAL // ADMIN PANEL</div>
+  <a href="/index.html">◄ НА ГЛАВНУЮ</a>
+</div>
+
+<div class="container">
+  <div id="accessDenied" style="display:none;text-align:center;padding:60px;color:var(--pink);font-size:24px;letter-spacing:3px;">
+    // ACCESS DENIED //<br><br>
+    <a href="/" style="color:var(--blue);font-size:18px;">← ВОЙТИ</a>
+  </div>
+
+  <div id="adminContent" style="display:none">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('schedule')">РАСПИСАНИЕ</button>
+      <button class="tab-btn" onclick="switchTab('homework')">ДЗ/ЭКЗАМЕНЫ</button>
+      <button class="tab-btn" onclick="switchTab('notices')">ОБЪЯВЛЕНИЯ</button>
+      <button class="tab-btn" onclick="switchTab('grades')">ОЦЕНКИ</button>
+      <button class="tab-btn" onclick="switchTab('attendance')">ПОСЕЩАЕМОСТЬ</button>
+      <button class="tab-btn" onclick="switchTab('subjects')">ПРЕДМЕТЫ</button>
+      <button class="tab-btn" onclick="switchTab('users')">ПОЛЬЗОВАТЕЛИ</button>
+      <button class="tab-btn" onclick="switchTab('shop')">МАГАЗИН</button>
+    </div>
+
+    <!-- SCHEDULE TAB -->
+    <div id="tab-schedule" class="tab-panel active">
+      <h2>РАСПИСАНИЕ</h2>
+      <div class="form-row">
+        <div class="form-field">
+          <label>ДЕНЬ</label>
+          <select id="sch-day">
+            <option value="mon">Понедельник</option>
+            <option value="tue">Вторник</option>
+            <option value="wed">Среда</option>
+            <option value="thu">Четверг</option>
+            <option value="fri">Пятница</option>
+            <option value="sat">Суббота</option>
+          </select>
+        </div>
+        <div class="form-field"><label>№ ПАРЫ</label><input type="number" id="sch-num" value="1" min="1" max="10"></div>
+        <div class="form-field"><label>НАЧАЛО</label><input type="text" id="sch-start" placeholder="09:00"></div>
+        <div class="form-field"><label>КОНЕЦ</label><input type="text" id="sch-end" placeholder="09:40"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field" style="grid-column:1/-1"><label>ПРЕДМЕТ</label><select id="sch-title" style="width:100%;background:#0a0020;border:1px solid rgba(0,229,255,.3);color:#fff;font-family:'VT323',monospace;font-size:16px;padding:8px"><option value="">-- Выберите предмет --</option></select></div>
+        <div class="form-field"><label>АУДИТОРИЯ</label><input type="text" id="sch-room" placeholder="CYBER-LAB"></div>
+        <div class="form-field"><label>СТАТУС</label><input type="text" id="sch-status" placeholder="СКОРО (опционально)"></div>
+      </div>
+      <button class="btn" onclick="addSchedule()">+ ДОБАВИТЬ ПАРУ</button>
+      <div id="sch-msg" class="msg"></div>
+      <div class="section-sep"></div>
+      <h2>ТЕКУЩЕЕ РАСПИСАНИЕ</h2>
+      <div>
+        <label style="font-size:14px;color:rgba(255,255,255,.4);letter-spacing:2px">ДЕНЬ: </label>
+        <select id="sch-view-day" onchange="loadScheduleTable()" style="background:rgba(255,0,85,.05);border:1px solid rgba(255,0,85,.25);color:#fff;font-family:'VT323',monospace;font-size:16px;padding:4px 8px;">
+          <option value="mon">Понедельник</option>
+          <option value="tue">Вторник</option>
+          <option value="wed">Среда</option>
+          <option value="thu">Четверг</option>
+          <option value="fri">Пятница</option>
+          <option value="sat">Суббота</option>
+        </select>
+      </div>
+      <table class="data-table" id="sch-table">
+        <thead><tr><th>#</th><th>ПРЕДМЕТ</th><th>ВРЕМЯ</th><th>АУДИТОРИЯ</th><th>СТАТУС</th><th>ДЕЙСТВИЕ</th></tr></thead>
+        <tbody id="sch-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- HOMEWORK TAB -->
+    <div id="tab-homework" class="tab-panel">
+      <h2>ДЗ / ЭКЗАМЕНЫ</h2>
+      <div class="form-row">
+        <div class="form-field">
+          <label>ТИП</label>
+          <select id="hw-type">
+            <option value="hw">Домашнее задание</option>
+            <option value="lab">Лабораторная</option>
+            <option value="exam">Экзамен</option>
+            <option value="test">Контрольная</option>
+          </select>
+        </div>
+        <div class="form-field"><label>ДЕДЛАЙН</label><input type="date" id="hw-deadline"></div>
+        <div class="form-field">
+          <label>СРОЧНОСТЬ</label>
+          <select id="hw-urgency">
+            <option value="urgent">Срочно</option>
+            <option value="soon">Скоро</option>
+            <option value="normal">Обычное</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field" style="grid-column:1/-1"><label>НАЗВАНИЕ</label><input type="text" id="hw-title" placeholder="Название задания"></div>
+        <div class="form-field"><label>ПРЕДМЕТ</label><input type="text" id="hw-subject" placeholder="Название предмета"></div>
+        <div class="form-field"><label>МЕТКА ДЕДЛАЙНА</label><input type="text" id="hw-label" placeholder="СРОЧНО / 7 ДНЕЙ..."></div>
+      </div>
+      <button class="btn" onclick="addHomework()">+ ДОБАВИТЬ</button>
+      <div id="hw-msg" class="msg"></div>
+      <div class="section-sep"></div>
+      <h2>ЗАДАНИЯ</h2>
+      <table class="data-table">
+        <thead><tr><th>ТИП</th><th>НАЗВАНИЕ</th><th>ПРЕДМЕТ</th><th>ДЕДЛАЙН</th><th>СРОЧНОСТЬ</th><th>ДЕЙСТВИЕ</th></tr></thead>
+        <tbody id="hw-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- NOTICES TAB -->
+    <div id="tab-notices" class="tab-panel">
+      <h2>ОБЪЯВЛЕНИЯ</h2>
+      <div class="form-row">
+        <div class="form-field" style="grid-column:1/-1"><label>ЗАГОЛОВОК</label><input type="text" id="ntc-title" placeholder="Заголовок объявления"></div>
+        <div class="form-field"><label>ДАТА</label><input type="text" id="ntc-date" placeholder="27 ФЕВРАЛЯ · СРОЧНО"></div>
+        <div class="form-field" style="display:flex;flex-direction:row;align-items:center;gap:12px;padding-top:20px;">
+          <input type="checkbox" id="ntc-urgent" style="width:18px;height:18px;">
+          <label for="ntc-urgent" style="font-size:16px;color:rgba(255,255,255,.6)">СРОЧНОЕ</label>
+        </div>
+      </div>
+      <div class="form-field" style="margin-bottom:12px"><label>ТЕКСТ ОБЪЯВЛЕНИЯ</label><textarea id="ntc-body" placeholder="Текст объявления..."></textarea></div>
+      <button class="btn" onclick="addNotice()">+ ДОБАВИТЬ ОБЪЯВЛЕНИЕ</button>
+      <div id="ntc-msg" class="msg"></div>
+      <div class="section-sep"></div>
+      <h2>ТЕКУЩИЕ ОБЪЯВЛЕНИЯ</h2>
+      <div id="ntc-list"></div>
+    </div>
+
+    <!-- GRADES TAB -->
+    <div id="tab-grades" class="tab-panel">
+      <h2>ЖУРНАЛ ОЦЕНОК</h2>
+      <style>
+        .gr-step{background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);border-left:3px solid var(--blue);padding:16px 18px;margin-bottom:14px;}
+        .gr-step-title{color:var(--blue);font-size:14px;letter-spacing:3px;margin-bottom:12px;}
+        .day-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+        .day-btn{width:40px;height:40px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);color:rgba(255,255,255,.5);font-family:'VT323',monospace;font-size:18px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;position:relative;}
+        .day-btn:hover{border-color:var(--blue);color:var(--blue);background:rgba(0,229,255,.08);}
+        .day-btn.selected{border-color:var(--pink);color:var(--pink);background:rgba(255,0,85,.12);border-width:2px;}
+        .day-btn.disabled{opacity:.3;cursor:not-allowed;border-color:rgba(255,255,255,.08);}
+        .day-btn.has-grade::after{content:'';position:absolute;bottom:3px;right:3px;width:5px;height:5px;background:var(--green);border-radius:50%;}
+        .gr-month-nav{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+        .gr-month-nav button{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.3);color:var(--blue);font-family:'VT323',monospace;font-size:22px;padding:2px 14px;cursor:pointer;}
+        .gr-month-nav button:hover{background:rgba(0,229,255,.18);}
+        .gr-month-name{font-size:18px;color:#fff;letter-spacing:3px;flex:1;text-align:center;}
+        .grade-pill{display:inline-block;width:28px;height:28px;border-radius:50%;font-size:16px;font-weight:bold;line-height:28px;text-align:center;cursor:pointer;border:2px solid transparent;transition:.15s;font-family:'VT323',monospace;}
+        .grade-pill.g5{background:rgba(0,255,136,.15);color:var(--green);border-color:rgba(0,255,136,.4);}
+        .grade-pill.g4{background:rgba(0,229,255,.15);color:var(--blue);border-color:rgba(0,229,255,.4);}
+        .grade-pill.g3{background:rgba(255,234,0,.15);color:var(--yellow);border-color:rgba(255,234,0,.4);}
+        .grade-pill.g2{background:rgba(255,0,85,.15);color:var(--pink);border-color:rgba(255,0,85,.4);}
+        .grade-pill.selected-g{transform:scale(1.2);border-width:3px;}
+      </style>
+
+      <!-- STEP 1: User + Subject -->
+      <div class="gr-step">
+        <div class="gr-step-title">① СТУДЕНТ И ПРЕДМЕТ</div>
+        <div class="form-row">
+          <div class="form-field"><label>USERNAME СТУДЕНТА</label><input type="text" id="gr-user" placeholder="username" oninput="grResetCalendar()"></div>
+          <div class="form-field"><label>ПРЕДМЕТ</label><select id="gr-subject" onchange="grResetCalendar()" style="background:#0a0020;border:1px solid rgba(0,229,255,.3);color:#fff;font-family:'VT323',monospace;font-size:16px;padding:8px"><option value="">-- Выберите предмет --</option></select></div>
+          <div class="form-field" style="justify-content:flex-end;padding-bottom:0">
+            <button class="btn" onclick="grLoadCalendar()" style="margin-top:auto">ЗАГРУЗИТЬ ЖУРНАЛ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Calendar -->
+      <div class="gr-step" id="gr-calendar-block" style="display:none">
+        <div class="gr-step-title">② ВЫБЕРИТЕ ДАТУ</div>
+        <div class="gr-month-nav">
+          <button onclick="grChangeMonth(-1)" id="gr-prev-btn">◄</button>
+          <div class="gr-month-name" id="gr-month-label">—</div>
+          <button onclick="grChangeMonth(1)" id="gr-next-btn">►</button>
+        </div>
+        <div class="day-grid" id="gr-day-grid"></div>
+      </div>
+
+      <!-- STEP 3: Set grade -->
+      <div class="gr-step" id="gr-set-block" style="display:none">
+        <div class="gr-step-title">③ ОЦЕНКА ЗА <span id="gr-selected-date-label"></span></div>
+        <div style="margin-bottom:10px;font-size:14px;color:rgba(255,255,255,.4);letter-spacing:2px;" id="gr-existing-label"></div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+          <div class="grade-pill g5" id="gp5" onclick="grSelectGrade(5)">5</div>
+          <div class="grade-pill g4" id="gp4" onclick="grSelectGrade(4)">4</div>
+          <div class="grade-pill g3" id="gp3" onclick="grSelectGrade(3)">3</div>
+          <div class="grade-pill g2" id="gp2" onclick="grSelectGrade(2)">2</div>
+        </div>
+        <div class="form-row" style="margin-bottom:10px;">
+          <div class="form-field"><label>ТИП</label><input type="text" id="gr-type" value="Оценка" placeholder="Оценка / Лаба / Экзамен"></div>
+          <div class="form-field"><label>КОММЕНТАРИЙ</label><input type="text" id="gr-comment" placeholder="Комментарий..."></div>
+        </div>
+        <button class="btn" onclick="giveGrade()" id="gr-submit-btn">⬡ СОХРАНИТЬ ОЦЕНКУ</button>
+        <div id="gr-msg" class="msg"></div>
+      </div>
+      <div class="section-sep"></div>
+      <h2>ВЫДАТЬ НЕЙРОНЫ (БАЛАНС)</h2>
+      <div class="form-row">
+        <div class="form-field"><label>ПОЛЬЗОВАТЕЛЬ</label><input type="text" id="bal-user" placeholder="username"></div>
+        <div class="form-field"><label>КОЛИЧЕСТВО НЕЙРОНОВ</label><input type="number" id="bal-amount" value="50" min="1"></div>
+      </div>
+      <button class="btn" onclick="giveBalance()" style="background:var(--blue);color:#000;">+ ДОБАВИТЬ НЕЙРОНЫ</button>
+      <div id="bal-msg" class="msg"></div>
+    </div>
+
+    <!-- ATTENDANCE TAB -->
+    <div id="tab-attendance" class="tab-panel">
+      <h2>ПОСЕЩАЕМОСТЬ</h2>
+      <div class="form-row">
+        <div class="form-field"><label>ПОЛЬЗОВАТЕЛЬ</label><input type="text" id="att-user" placeholder="username"></div>
+        <div class="form-field"><label>ПРЕДМЕТ</label><select id="att-subject" style="width:100%;background:#0a0020;border:1px solid rgba(0,229,255,.3);color:#fff;font-family:'VT323',monospace;font-size:16px;padding:8px"><option value="">-- Выберите предмет --</option></select></div>
+        <div class="form-field"><label>ДАТА</label><input type="date" id="att-date"></div>
+        <div class="form-field"><label>СТАТУС</label>
+          <select id="att-status" style="width:100%;background:#0a0020;border:1px solid rgba(0,229,255,.3);color:#fff;font-family:'VT323',monospace;font-size:16px;padding:8px">
+            <option value="present">Присутствовал</option>
+            <option value="absent">Отсутствовал</option>
+            <option value="excused">Уважительная причина</option>
+          </select>
+        </div>
+        <div class="form-field" style="grid-column:1/-1"><label>КОММЕНТАРИЙ</label><input type="text" id="att-comment" placeholder="Справка, болезнь..."></div>
+      </div>
+      <button class="btn" onclick="addAttendance()">+ ЗАПИСАТЬ ПОСЕЩАЕМОСТЬ</button>
+      <div id="att-msg" class="msg"></div>
+    </div>
+
+    <!-- SUBJECTS TAB -->
+    <div id="tab-subjects" class="tab-panel">
+      <h2>ПРЕДМЕТЫ (ЖУРНАЛ)</h2>
+      <div class="form-row">
+        <div class="form-field"><label>НАЗВАНИЕ ПРЕДМЕТА</label><input type="text" id="subj-name" placeholder="Программирование ИИ"></div>
+        <div class="form-field"><label>ЭМОДЗИ</label><input type="text" id="subj-emoji" placeholder="🤖" style="width:80px"></div>
+        <div class="form-field"><label>ЦВЕТ</label><input type="color" id="subj-color" value="#00e5ff" style="width:60px;height:36px;padding:2px"></div>
+      </div>
+      <button class="btn" onclick="addSubject()">+ ДОБАВИТЬ ПРЕДМЕТ</button>
+      <div id="subj-msg" class="msg"></div>
+      <h2 style="margin-top:20px">СПИСОК ПРЕДМЕТОВ</h2>
+      <table class="data-table"><thead><tr><th>ПРЕДМЕТ</th><th>ЭМОДЗИ</th><th>ДЕЙСТВИЕ</th></tr></thead>
+        <tbody id="subjects-table-body"></tbody></table>
+      <button class="btn secondary" onclick="loadSubjectsTable()" style="margin-top:8px">↻ ОБНОВИТЬ</button>
+    </div>
+
+    <!-- USERS TAB -->
+    <div id="tab-users" class="tab-panel">
+      <h2>ПОЛЬЗОВАТЕЛИ</h2>
+      <button class="btn secondary" onclick="loadUsers()" style="margin-bottom:12px;">↻ ОБНОВИТЬ</button>
+      <table class="data-table">
+        <thead><tr><th>USERNAME</th><th>PLAYER NAME</th><th>БАЛАНС</th><th>ПРАВА</th></tr></thead>
+        <tbody id="users-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- SHOP TAB -->
+    <div id="tab-shop" class="tab-panel">
+      <h2>ДОБАВИТЬ ТОВАР В МАГАЗИН</h2>
+      <div class="form-row">
+        <div class="form-field"><label>ID ТОВАРА (уникальный)</label><input type="text" id="shop-id" placeholder="item_unique_id"></div>
+        <div class="form-field"><label>НАЗВАНИЕ</label><input type="text" id="shop-name" placeholder="Название"></div>
+        <div class="form-field"><label>EMOJI</label><input type="text" id="shop-emoji" placeholder="🎁" maxlength="5"></div>
+        <div class="form-field"><label>ЦЕНА (нейронов)</label><input type="number" id="shop-price" value="20" min="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>КАТЕГОРИЯ</label>
+          <select id="shop-cat">
+            <option value="hair">Причёска</option>
+            <option value="shirt">Одежда верх</option>
+            <option value="pants">Одежда низ</option>
+            <option value="shoes">Обувь</option>
+            <option value="acc">Аксессуары</option>
+            <option value="boost">Буст</option>
+            <option value="cosmetic">Косметика</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>РЕДКОСТЬ</label>
+          <select id="shop-rarity">
+            <option value="common">Common</option>
+            <option value="rare">Rare</option>
+            <option value="epic">Epic</option>
+            <option value="legendary">Legendary</option>
+          </select>
+        </div>
+        <div class="form-field"><label>CSS ПЕРЕМЕННАЯ (напр. --hair-color)</label><input type="text" id="shop-var" placeholder="--hair-color"></div>
+        <div class="form-field"><label>ЗНАЧЕНИЕ (напр. #ff0055)</label><input type="text" id="shop-val" placeholder="#ff0055"></div>
+      </div>
+      <button class="btn" onclick="addShopItem()">+ ДОБАВИТЬ ТОВАР</button>
+      <div id="shop-msg" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* CSRF helper */
+function getCookie(n){const v=document.cookie.match('(^|;) ?'+n+'=([^;]*)(;|$)');return v?v[2]:'';}
+async function apiPost(url,data){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(data),credentials:'include'});
+  return r.json();
+}
+async function apiDelete(url){
+  const r=await fetch(url,{method:'DELETE',headers:{'X-CSRFToken':getCookie('csrftoken')},credentials:'include'});
+  return r.json();
+}
+async function apiFetch(url, opts={}){
+  const r=await fetch(url,{credentials:'include',headers:{'X-CSRFToken':getCookie('csrftoken')},...opts});
+  return r.json();
+}
+
+function showMsg(id,text,isOk=true){
+  const el=document.getElementById(id);
+  el.textContent=text; el.className='msg '+(isOk?'ok':'err');
+  setTimeout(()=>el.className='msg',4000);
+}
+
+function toast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(err?' err':'');
+  setTimeout(()=>t.className='',3000);
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if(name==='schedule') loadScheduleTable();
+  if(name==='homework') loadHomework();
+  if(name==='notices') loadNotices();
+  if(name==='users') loadUsers();
+  if(name==='subjects') loadSubjectsTable();
+  if(name==='attendance') loadSubjectsIntoSelect('att-subject');
+  if(name==='grades') loadSubjectsIntoSelect('gr-subject');
+}
+
+async function loadSubjectsIntoSelect(selectId){
+  const r = await apiFetch('/api/subjects/');
+  if(!r.ok) return;
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = '<option value="">-- Выберите предмет --</option>';
+  (r.data||[]).forEach(s=>{
+    const opt = document.createElement('option');
+    opt.value = s.name; opt.textContent = s.emoji + ' ' + s.name;
+    sel.appendChild(opt);
+  });
+}
+
+async function addAttendance(){
+  const username=document.getElementById('att-user').value.trim();
+  const subject=document.getElementById('att-subject').value;
+  const date=document.getElementById('att-date').value;
+  const status=document.getElementById('att-status').value;
+  const comment=document.getElementById('att-comment').value.trim();
+  if(!username||!subject||!date){showMsg('att-msg','Заполни все поля!',false);return;}
+  const r=await apiPost('/api/admin/attendance/add/',{username,subject,date,status,comment});
+  showMsg('att-msg',r.ok?'✓ Записано!':'✗ '+r.error,r.ok);
+}
+
+async function addSubject(){
+  const name=document.getElementById('subj-name').value.trim();
+  const emoji=document.getElementById('subj-emoji').value.trim()||'📚';
+  const color=document.getElementById('subj-color').value;
+  if(!name){showMsg('subj-msg','Введи название!',false);return;}
+  const r=await apiPost('/api/admin/subjects/add/',{name,emoji,color});
+  if(r.ok){showMsg('subj-msg','✓ Добавлено!',true);loadSubjectsTable();loadSubjectsIntoSelect('sch-title-select');}
+  else showMsg('subj-msg','✗ '+r.error,false);
+}
+
+async function deleteSubject(id){
+  if(!confirm('Удалить предмет?')) return;
+  const r=await apiFetch('/api/admin/subjects/'+id+'/',{method:'DELETE'});
+  if(r.ok) loadSubjectsTable();
+}
+
+async function loadSubjectsTable(){
+  const r=await apiFetch('/api/subjects/');
+  if(!r.ok) return;
+  const tb=document.getElementById('subjects-table-body');
+  tb.innerHTML=(r.data||[]).map(s=>`<tr><td>${s.name}</td><td>${s.emoji}</td><td><button class="btn secondary" style="padding:4px 10px;font-size:13px" onclick="deleteSubject(${s.id})">✕ УДАЛИТЬ</button></td></tr>`).join('');
+  // Also populate schedule subject select
+  const sel=document.getElementById('sch-title');
+  if(sel && sel.tagName==='SELECT'){
+    sel.innerHTML='<option value="">-- Выберите предмет --</option>';
+    (r.data||[]).forEach(s=>{const o=document.createElement('option');o.value=s.name;o.textContent=s.emoji+' '+s.name;sel.appendChild(o);});
+  }
+}
+
+/* CHECK ADMIN ACCESS */
+window.addEventListener('load',async()=>{
+  const r=await apiFetch('/api/me/');
+  if(!r.ok || !r.data.isAdmin){
+    document.getElementById('accessDenied').style.display='block';
+  } else {
+    document.getElementById('adminContent').style.display='block';
+    loadScheduleTable();
+    loadSubjectsTable();
+    loadSubjectsIntoSelect('gr-subject');
+  }
+});
+
+/* SCHEDULE */
+async function addSchedule(){
+  const day=document.getElementById('sch-day').value;
+  const lessonNum=parseInt(document.getElementById('sch-num').value);
+  const timeStart=document.getElementById('sch-start').value.trim();
+  const timeEnd=document.getElementById('sch-end').value.trim();
+  const title=document.getElementById('sch-title').value.trim();
+  const room=document.getElementById('sch-room').value.trim();
+  const status=document.getElementById('sch-status').value.trim();
+  if(!title||!timeStart||!timeEnd){showMsg('sch-msg','Заполни обязательные поля!',false);return;}
+  const r=await apiPost('/api/admin/schedule/add/',{day,lessonNum,timeStart,timeEnd,title,room,status});
+  if(r.ok){showMsg('sch-msg','✓ Пара добавлена!');loadScheduleTable();}
+  else showMsg('sch-msg','Ошибка: '+r.error,false);
+}
+
+async function loadScheduleTable(){
+  const day=document.getElementById('sch-view-day').value;
+  const r=await apiFetch('/api/schedule/?day='+day);
+  if(!r.ok) return;
+  const tbody=document.getElementById('sch-tbody');
+  tbody.innerHTML=r.data.map(e=>`
+    <tr>
+      <td>${e.lessonNum}</td>
+      <td>${e.title}</td>
+      <td>${e.timeStart} — ${e.timeEnd}</td>
+      <td>${e.room||'—'}</td>
+      <td>${e.status||''}</td>
+      <td><button class="delete-btn" onclick="deleteSchedule(${e.id})">✕ УДАЛИТЬ</button></td>
+    </tr>`).join('');
+}
+
+async function deleteSchedule(id){
+  if(!confirm('Удалить запись?')) return;
+  const r=await apiDelete('/api/admin/schedule/'+id+'/');
+  if(r.ok){toast('Удалено');loadScheduleTable();}else toast('Ошибка',true);
+}
+
+/* HOMEWORK */
+async function addHomework(){
+  const title=document.getElementById('hw-title').value.trim();
+  const subject=document.getElementById('hw-subject').value.trim();
+  const deadline=document.getElementById('hw-deadline').value;
+  const type=document.getElementById('hw-type').value;
+  const urgency=document.getElementById('hw-urgency').value;
+  const deadlineLabel=document.getElementById('hw-label').value.trim();
+  if(!title||!subject||!deadline){showMsg('hw-msg','Заполни обязательные поля!',false);return;}
+  const r=await apiPost('/api/admin/homework/add/',{title,subject,deadline,type,urgency,deadlineLabel});
+  if(r.ok){showMsg('hw-msg','✓ Задание добавлено!');loadHomework();}
+  else showMsg('hw-msg','Ошибка: '+r.error,false);
+}
+
+async function loadHomework(){
+  const r=await apiFetch('/api/homework/');
+  if(!r.ok) return;
+  const urgencyLabels={urgent:'СРОЧНО',soon:'СКОРО',normal:'ОБЫЧНОЕ'};
+  const urgencyColors={urgent:'var(--pink)',soon:'var(--yellow)',normal:'var(--blue)'};
+  document.getElementById('hw-tbody').innerHTML=r.data.map(e=>`
+    <tr>
+      <td>${e.type.toUpperCase()}</td>
+      <td>${e.title}</td>
+      <td>${e.subject}</td>
+      <td>${e.deadline}</td>
+      <td style="color:${urgencyColors[e.urgency]}">${urgencyLabels[e.urgency]||e.urgency}</td>
+      <td><button class="delete-btn" onclick="deleteHomework(${e.id})">✕ УДАЛИТЬ</button></td>
+    </tr>`).join('');
+}
+
+async function deleteHomework(id){
+  if(!confirm('Удалить задание?')) return;
+  const r=await apiDelete('/api/admin/homework/'+id+'/');
+  if(r.ok){toast('Удалено');loadHomework();}else toast('Ошибка',true);
+}
+
+/* NOTICES */
+async function addNotice(){
+  const title=document.getElementById('ntc-title').value.trim();
+  const body=document.getElementById('ntc-body').value.trim();
+  const dateLabel=document.getElementById('ntc-date').value.trim();
+  const isUrgent=document.getElementById('ntc-urgent').checked;
+  if(!title||!body){showMsg('ntc-msg','Заполни заголовок и текст!',false);return;}
+  const r=await apiPost('/api/admin/notices/add/',{title,body,dateLabel,isUrgent,isNew:true});
+  if(r.ok){showMsg('ntc-msg','✓ Объявление добавлено!');loadNotices();document.getElementById('ntc-title').value='';document.getElementById('ntc-body').value='';}
+  else showMsg('ntc-msg','Ошибка: '+r.error,false);
+}
+
+async function loadNotices(){
+  const r=await apiFetch('/api/notices/');
+  if(!r.ok) return;
+  document.getElementById('ntc-list').innerHTML=r.data.map(n=>`
+    <div style="border:1px solid rgba(255,0,85,.2);border-left:2px solid ${n.isUrgent?'var(--pink)':'var(--blue)'};padding:12px 14px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="color:var(--yellow);font-size:14px">${n.dateLabel}</span>
+        <button class="delete-btn" onclick="deleteNotice(${n.id})">✕ УДАЛИТЬ</button>
+      </div>
+      <div style="color:#fff;font-size:19px;margin-bottom:4px">${n.title}${n.isUrgent?' <span class="notice-urgency">[СРОЧНО]</span>':''}</div>
+      <div style="color:rgba(255,255,255,.5);font-size:16px">${n.body}</div>
+    </div>`).join('')||'<div style="color:rgba(255,255,255,.3);font-size:18px;padding:20px">Нет объявлений</div>';
+}
+
+async function deleteNotice(id){
+  if(!confirm('Удалить объявление?')) return;
+  const r=await apiDelete('/api/admin/notices/'+id+'/');
+  if(r.ok){toast('Удалено');loadNotices();}else toast('Ошибка',true);
+}
+
+/* GRADES — calendar system */
+const MONTH_RU = ['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
+let _grYear = 0, _grMonth = 0; // currently viewed month (0-indexed)
+let _grSelectedDay = null;     // selected day number
+let _grSelectedGrade = null;   // 2-5
+let _grExistingGrades = {};    // { "day": {id, value} }
+
+function grResetCalendar(){
+  document.getElementById('gr-calendar-block').style.display='none';
+  document.getElementById('gr-set-block').style.display='none';
+  _grSelectedDay=null; _grSelectedGrade=null; _grExistingGrades={};
+}
+
+async function grLoadCalendar(){
+  const username=document.getElementById('gr-user').value.trim();
+  const subject=document.getElementById('gr-subject').value.trim();
+  if(!username||!subject){showMsg('gr-msg','Укажи пользователя и предмет!',false);return;}
+  // Set to current month
+  const now=new Date();
+  _grYear=now.getFullYear(); _grMonth=now.getMonth();
+  _grSelectedDay=null; _grSelectedGrade=null;
+  await grFetchAndRender(username,subject);
+  document.getElementById('gr-calendar-block').style.display='block';
+  document.getElementById('gr-set-block').style.display='none';
+}
+
+async function grFetchAndRender(username,subject){
+  if(!username) username=document.getElementById('gr-user').value.trim();
+  if(!subject) subject=document.getElementById('gr-subject').value.trim();
+  // Fetch existing grades for this user+subject
+  const r=await fetch(`/api/admin/grades/list/?username=${encodeURIComponent(username)}&subject=${encodeURIComponent(subject)}&year=${_grYear}&month=${_grMonth+1}`,{credentials:'include'});
+  _grExistingGrades={};
+  if(r.ok){
+    const d=await r.json();
+    if(d.ok&&d.data){ d.data.forEach(g=>{ _grExistingGrades[g.day]=g; }); }
+  }
+  grRenderCalendar();
+}
+
+function grRenderCalendar(){
+  const now=new Date();
+  const curYear=now.getFullYear(), curMonth=now.getMonth();
+  document.getElementById('gr-month-label').textContent=`${MONTH_RU[_grMonth]} ${_grYear}`;
+  // Disable prev button if viewing past month (can't go further back than current month restriction handles on day level)
+  document.getElementById('gr-prev-btn').style.opacity=(_grYear<curYear||(_grYear===curYear&&_grMonth<=0))?'0.3':'1';
+  document.getElementById('gr-next-btn').style.opacity=(_grYear>curYear||(_grYear===curYear&&_grMonth>=curMonth))?'0.3':'1';
+
+  const daysInMonth=new Date(_grYear,_grMonth+1,0).getDate();
+  const isPastMonth=(_grYear<curYear)||(_grYear===curYear&&_grMonth<curMonth);
+  const grid=document.getElementById('gr-day-grid');
+  grid.innerHTML='';
+  for(let d=1;d<=daysInMonth;d++){
+    const btn=document.createElement('button');
+    btn.className='day-btn';
+    btn.textContent=d;
+    const g=_grExistingGrades[d];
+    if(g) btn.classList.add('has-grade');
+    if(d===_grSelectedDay) btn.classList.add('selected');
+    if(isPastMonth){
+      btn.classList.add('disabled');
+      btn.title='Нельзя редактировать прошлый месяц';
+    } else {
+      btn.onclick=()=>grSelectDay(d);
+    }
+    grid.appendChild(btn);
+  }
+}
+
+function grChangeMonth(dir){
+  const now=new Date();
+  const newM=_grMonth+dir;
+  if(newM<0){ _grYear--; _grMonth=11; }
+  else if(newM>11){ _grYear++; _grMonth=0; }
+  else { _grMonth=newM; }
+  // Don't go to future
+  if(_grYear>now.getFullYear()||(_grYear===now.getFullYear()&&_grMonth>now.getMonth())){
+    _grYear=now.getFullYear(); _grMonth=now.getMonth();
+  }
+  _grSelectedDay=null;
+  document.getElementById('gr-set-block').style.display='none';
+  grFetchAndRender();
+}
+
+function grSelectDay(day){
+  _grSelectedDay=day;
+  _grSelectedGrade=null;
+  grRenderCalendar();
+  // Show set block
+  const d=_grExistingGrades[day];
+  document.getElementById('gr-selected-date-label').textContent=`${day} ${MONTH_RU[_grMonth]} ${_grYear}`;
+  const el=document.getElementById('gr-existing-label');
+  if(d){ el.textContent=`ТЕКУЩАЯ ОЦЕНКА: ${d.value} (будет перезаписана)`; _grSelectedGrade=d.value; }
+  else { el.textContent='ОЦЕНКА ЕЩЁ НЕ ВЫСТАВЛЕНА'; }
+  [2,3,4,5].forEach(v=>document.getElementById('gp'+v).classList.remove('selected-g'));
+  if(_grSelectedGrade) document.getElementById('gp'+_grSelectedGrade)?.classList.add('selected-g');
+  document.getElementById('gr-set-block').style.display='block';
+  showMsg('gr-msg','',null);
+}
+
+function grSelectGrade(v){
+  _grSelectedGrade=v;
+  [2,3,4,5].forEach(n=>document.getElementById('gp'+n).classList.remove('selected-g'));
+  document.getElementById('gp'+v).classList.add('selected-g');
+}
+
+async function giveGrade(){
+  const username=document.getElementById('gr-user').value.trim();
+  const subject=document.getElementById('gr-subject').value.trim();
+  const type=document.getElementById('gr-type').value.trim()||'Оценка';
+  const comment=document.getElementById('gr-comment').value.trim();
+  if(!username||!subject){showMsg('gr-msg','Укажи пользователя и предмет!',false);return;}
+  if(!_grSelectedDay){showMsg('gr-msg','Выбери день!',false);return;}
+  if(!_grSelectedGrade){showMsg('gr-msg','Выбери оценку!',false);return;}
+  const dateStr=`${_grYear}-${String(_grMonth+1).padStart(2,'0')}-${String(_grSelectedDay).padStart(2,'0')}`;
+  const r=await apiPost('/api/admin/grade/give/',{username,subject,value:_grSelectedGrade,type,comment,date:dateStr});
+  if(r.ok){
+    const coins=r.data.coinsAwarded||0;
+    showMsg('gr-msg',`✓ Оценка ${_grSelectedGrade} сохранена. Нейроны выданы: ${coins>=0?'+':''}${coins}`);
+    await grFetchAndRender(username,subject);
+    grSelectDay(_grSelectedDay);
+  }
+  else showMsg('gr-msg','Ошибка: '+(r.error||'?'),false);
+}
+
+async function giveBalance(){
+  const username=document.getElementById('bal-user').value.trim();
+  const amount=parseInt(document.getElementById('bal-amount').value);
+  if(!username||!amount){showMsg('bal-msg','Укажи пользователя и сумму!',false);return;}
+  const r=await apiPost('/api/admin/balance/give/',{username,amount});
+  if(r.ok){showMsg('bal-msg',`✓ Добавлено ${amount} нейронов → ${username}. Баланс: ${r.data.balance}`);}
+  else showMsg('bal-msg','Ошибка: '+r.error,false);
+}
+
+/* USERS */
+async function loadUsers(){
+  const r=await apiFetch('/api/admin/users/');
+  if(!r.ok) return;
+  document.getElementById('users-tbody').innerHTML=r.data.map(u=>`
+    <tr>
+      <td>${u.username}</td>
+      <td>${u.playerName}</td>
+      <td style="color:var(--yellow)">${u.balance} ₿</td>
+      <td>${u.isAdmin?'<span style="color:var(--pink)">ADMIN</span>':'USER'}</td>
+    </tr>`).join('')||'<tr><td colspan="4" style="text-align:center;opacity:.4">Пусто</td></tr>';
+}
+
+/* SHOP */
+async function addShopItem(){
+  const itemId=document.getElementById('shop-id').value.trim();
+  const name=document.getElementById('shop-name').value.trim();
+  const emoji=document.getElementById('shop-emoji').value.trim();
+  const price=parseInt(document.getElementById('shop-price').value);
+  const category=document.getElementById('shop-cat').value;
+  const rarity=document.getElementById('shop-rarity').value;
+  const previewVar=document.getElementById('shop-var').value.trim();
+  const previewVal=document.getElementById('shop-val').value.trim();
+  if(!itemId||!name||!emoji){showMsg('shop-msg','Заполни ID, название и emoji!',false);return;}
+  const r=await apiPost('/api/admin/shop/add/',{itemId,name,emoji,price,category,rarity,previewVar,previewVal});
+  if(r.ok){showMsg('shop-msg','✓ Товар добавлен: '+name);document.getElementById('shop-id').value='';document.getElementById('shop-name').value='';}
+  else showMsg('shop-msg','Ошибка: '+r.error,false);
+}
+</script>
+</body>
+</html>
